@@ -1,0 +1,33 @@
+# == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
+if(WIN32)
+    set(USERHOME $ENV{USERPROFILE})
+else()
+    set(USERHOME $ENV{HOME})
+endif()
+set(sdkVersion 2.3.1)
+set(toolchainVersion 15_2_Rel1)
+set(picotoolVersion 2.3.1)
+set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
+if (EXISTS ${picoVscode})
+    include(${picoVscode})
+endif()
+# ====================================================================================
+cmake_minimum_required(VERSION 3.13)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+set(PICO_BOARD pico CACHE STRING "Target board")
+include(pico_sdk_import.cmake)
+project(LineTracer70 C CXX ASM)
+pico_sdk_init()
+
+add_executable(LineTracer70 main.c drive.c capture.c storage.c disk.c usb.c)
+target_include_directories(LineTracer70 PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+target_link_libraries(LineTracer70 PRIVATE pico_stdlib hardware_pwm hardware_clocks hardware_adc
+    hardware_flash hardware_sync pico_unique_id tinyusb_device)
+pico_enable_stdio_usb(LineTracer70 0)
+pico_enable_stdio_uart(LineTracer70 0)
+set_source_files_properties(main.c drive.c capture.c storage.c disk.c usb.c
+    PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+pico_set_program_name(LineTracer70 "LineTracer70-GP0")
+pico_set_program_version(LineTracer70 "5.12-btn")
+pico_add_extra_outputs(LineTracer70)
