@@ -1,0 +1,8 @@
+build/
+cmake-build-*/
+*.elf
+*.map
+*.bin
+*.hex
+*.uf2
+!firmware/LineTracer70.uf2
