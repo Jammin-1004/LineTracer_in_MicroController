@@ -1,84 +1,152 @@
+<div align="center">
+
 # KNU Line Tracer
 
-Raspberry Pi Pico(RP2040)를 이용한 KNU형 트랙 라인트레이서 프로젝트입니다. 2개의 IR 센서를 이용한 주행 제어와 주행 데이터 기록, USB를 통한 CSV 데이터 추출 기능을 구현했습니다.
+**Raspberry Pi Pico 기반 고속 라인트레이서**
+
+2026 · Microcontroller Project · Kyungpook National University
+
+![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi%20Pico-C51A4A?style=flat-square&logo=raspberrypi&logoColor=white)
+![Language](https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c&logoColor=white)
+![Control](https://img.shields.io/badge/Control-500%20Hz-2563EB?style=flat-square)
+![Logging](https://img.shields.io/badge/Logging-100%20Hz-0F766E?style=flat-square)
+
+[주행 영상](demo/group-1-second-run.mp4) · [시스템 구성](#system-architecture) · [빌드 방법](#build--run)
+
+</div>
+
+---
+
+## Overview
+
+KNU 형태의 복합 트랙을 주행하는 **IR 센서 기반 라인트레이서**입니다. 단순한 라인 추종을 넘어 코너 및 U턴에서의 주행 보정, 실시간 모터 제어, Flash 기반 데이터 로깅과 USB를 통한 CSV 추출을 구현했습니다.
+
+| Control loop | Motor PWM | Data logging | Recording window |
+| :---: | :---: | :---: | :---: |
+| **500 Hz** | **1 kHz** | **100 Hz** | **70 s** |
+| 2 ms | 1 ms | 10 ms | 최대 7,001개 샘플 |
 
 ## Track & Demo
 
-트랙 이미지 및 영상은 업로드 예정입니다.
+<div align="center">
+  <img src="assets/knu-track.png" width="760" alt="KNU-shaped line tracer track">
+  <p><em>KNU Line Following Track</em></p>
+</div>
 
-- 주행 영상 (1위, 1조, 2차 시도) — 제공 파일명 기준, 1280×720, 약 24초.
-- 빌드된 UF2 펌웨어 (업로드 예정)
+**주행 결과: 1위 (1조, 2차 시도)**
 
-> 주행 영상과 현재 소스의 정확한 버전 일치 여부 및 공식 주행 기록은 별도로 검증하지 않았습니다.
+▶ [주행 영상 보기 (MP4)](demo/group-1-second-run.mp4) · [원본 영상 다운로드](https://github.com/Jammin-1004/LineTracer_in_MicroController/raw/refs/heads/main/demo/group-1-second-run.mp4)
 
-## 주요 기능
+> 순위는 제공 영상의 파일명 기준이며, 공식 기록과 영상의 펌웨어 버전은 별도 검증하지 않았습니다.
 
-- IR 센서 2개 기반 라인 추종 (검은색 = 1)
-- 2 ms 제어 주기 (500 Hz), 1 kHz 모터 PWM
-- 소프트 피벗, 역방향 제동, 직진 보정, U턴 대응 규칙
-- GP0 버튼으로 시작 대기 및 정지/재개 제어
-- 10 ms 간격으로 센서 상태, 주행 명령, VSYS 전압 기록 (최대 70초 기록)
-- 플래시 64 KiB 슬롯 2개 및 CRC32로 완료된 기록 검증
-- TinyUSB 기반 읽기 전용 FAT12 USB 대용량 저장장치 (MSC)
+## System Architecture
 
-## 하드웨어 핀 구성
-
-| 기능 | GPIO |
-|---|---|
-| 좌측 IR 센서 | GP17 |
-| 우측 IR 센서 | GP18 |
-| 우측 모터 A | GP10, GP11 |
-| 좌측 모터 B | GP12, GP13 |
-| 정지/시작 버튼 | GP0 (내부 풀업, active-low) |
-| VSYS 측정 | GP29 / ADC3 (Pico 내부 1/3 분압) |
-
-## 저장소 구조
-
-```text
-KNU-LineTracer/
-├── main.c                  # 부팅 및 주행/USB 모드 전환
-├── drive.c                 # IR 센서 및 모터 제어
-├── capture.c               # 버튼, ADC, 주행 기록 주기
-├── storage.c               # 플래시 기록 및 CRC 검증
-├── disk.c                  # FAT12 가상 디스크와 CSV 생성
-├── usb.c                   # TinyUSB MSC 구현
-├── run70.h                 # 공통 인터페이스와 제어 설정
-├── tusb_config.h           # TinyUSB 설정
-├── CMakeLists.txt          # 빌드 설정
-├── pico_sdk_import.cmake   # Pico SDK 가져오기
-├── .vscode/                # 원본 VS Code 프로젝트 설정
-├── assets/knu-track.webp   # KNU 트랙 이미지
-├── demo/group-1-second-run.mp4
-└── firmware/LineTracer70.uf2
+```mermaid
+flowchart LR
+    A[IR Sensors] --> B[RP2040]
+    E[GP0 Button] --> B
+    V[VSYS ADC] --> B
+    B --> C[PWM Motor Control]
+    C --> D[Left / Right Motors]
+    B --> F[Flash Logging]
+    F --> G[Virtual FAT12 Disk]
+    G --> H[USB MSC / CSV]
 ```
 
-## 빌드 및 사용
+### 01 · Motion Control
 
-원본 CMake 설정: Pico SDK 2.3.1, Arm toolchain 15_2_Rel1, picotool 2.3.1, `PICO_BOARD=pico`. Raspberry Pi Pico VS Code 확장 또는 Pico SDK와 ARM GCC가 설치된 환경을 사용합니다.
+- 2개의 디지털 IR 센서와 상태 기반 주행 제어
+- 소프트 피벗에서 일반 피벗으로 전환하여 회전 보정
+- 라인 재획득 시 역방향 제동 또는 직진 보정
+- 라인 이탈 시 마지막 회전 방향 유지 및 U턴 대응 규칙
+- GP0 버튼 인터럽트와 30 ms 릴리스 디바운스를 이용한 정지·재개
+
+### 02 · Data Acquisition
+
+- 10 ms 간격으로 시간, 센서 상태, 주행 명령 및 VSYS 전압 기록
+- GP29 / ADC3의 내부 1/3 분압을 이용한 공급 전압 측정
+- Flash 64 KiB 슬롯 2개와 CRC32 기반 완료 기록 검증
+
+### 03 · USB Data Export
+
+- USB 연결 감지 시 모터 정지 및 데이터 조회 모드로 전환
+- TinyUSB MSC와 읽기 전용 FAT12 가상 디스크
+- 별도 시리얼 통신 프로그램 없이 파일 탐색기에서 CSV 확인
+
+## Hardware & GPIO
+
+| Component | GPIO | Function |
+| :--- | :---: | :--- |
+| Left IR sensor | GP17 | Digital input |
+| Right IR sensor | GP18 | Digital input |
+| Right motor (A) | GP10, GP11 | PWM output |
+| Left motor (B) | GP12, GP13 | PWM output |
+| Start / Stop button | GP0 | Active-low input |
+| VSYS voltage | GP29 / ADC3 | Analog input |
+
+IR 센서는 검은색 감지 시 HIGH로 설정되어 있습니다.
+
+## Repository Structure
+
+```text
+LineTracer_in_MicroController/
+├── assets/
+│   └── knu-track.png
+├── demo/
+│   └── group-1-second-run.mp4
+├── .vscode/                # Pico 개발 환경 설정
+├── main.c                  # 진입점 및 모드 전환
+├── drive.c                 # 센서 / PWM / 주행 상태 제어
+├── capture.c               # 버튼 / ADC / 제어 주기 / 기록
+├── storage.c               # Flash 기록 및 CRC 검증
+├── disk.c                  # FAT12 및 CSV 생성
+├── usb.c                   # TinyUSB MSC
+├── run70.h                 # 공통 설정 및 인터페이스
+├── tusb_config.h           # TinyUSB 설정
+├── CMakeLists.txt
+├── pico_sdk_import.cmake
+└── README.md
+```
+
+## Build & Run
+
+**Environment:** Raspberry Pi Pico (RP2040) · Pico SDK 2.3.1 · Arm GNU Toolchain 15_2_Rel1 · CMake
 
 ```bash
+git clone https://github.com/Jammin-1004/LineTracer_in_MicroController.git
+cd LineTracer_in_MicroController
 cmake -S . -B build -DPICO_BOARD=pico
 cmake --build build
 ```
 
-생성된 `build/LineTracer70.uf2` 또는 제공된 `firmware/LineTracer70.uf2`를 BOOTSEL 모드의 Pico에 복사합니다. 실제 주행 전 바퀴를 들어 올린 상태에서 센서, 모터 방향, 버튼 동작을 확인합니다.
+1. Pico를 BOOTSEL 모드로 연결합니다.
+2. 생성된 `build/LineTracer70.uf2` 파일을 복사합니다.
+3. 실제 주행 전 바퀴를 들어 올린 상태에서 센서, 모터 방향 및 버튼 동작을 확인합니다.
+4. USB 없이 부팅하면 주행 모드로 진입합니다. 부팅 LED 점멸 중 GP0 버튼을 누르면 대기 상태로 전환되며, 다음 입력으로 주행을 시작합니다.
+5. 주행 후 USB에 연결하면 기록 데이터를 조회할 수 있습니다.
 
-USB 없이 전원을 연결하면 주행 모드로 진입합니다. 부팅 LED 점멸 중 GP0 버튼을 누르면 대기 모드가 되고, 다시 누르면 주행 및 기록을 시작합니다. 이후 버튼으로 정지/재개할 수 있습니다. USB 연결 시 모터를 정지하고 기록을 읽기 위한 USB 모드로 전환합니다.
+## Log Output
 
-## 데이터 기록
-
-USB 연결 시 기록 상태에 따라 다음 파일을 확인할 수 있습니다.
-
-| 파일 | 내용 |
-|---|---|
+| File | Description |
+| :--- | :--- |
 | `INFO.TXT` | 주행 정보 및 스톱워치 요약 |
-| `RUN70.CSV` | 가장 최근 완료된 기록 |
-| `PARTIAL.CSV` | 완료되지 않은 최신 기록 (존재할 경우) |
+| `RUN70.CSV` | 가장 최근 완료된 주행 기록 |
+| `PARTIAL.CSV` | 미완료 주행 기록 (존재하는 경우) |
 
-CSV 필드: `time_ms,left_black,right_black,command,vsys_mv,event`
+```csv
+time_ms,left_black,right_black,command,vsys_mv,event
+```
 
-70초는 데이터 기록 길이이며, 소스상 기록 종료 후 자동으로 모터를 정지시키는 제한 시간은 아닙니다.
+70초는 데이터 기록 구간이며, 자동 주행 종료 시간은 아닙니다.
 
-## 참고
+---
 
-원본 C 소스 및 빌드 설정은 수정하지 않았으며, 기존 `build/` 내 UF2만 `firmware/`로 옮겼습니다. 별도 라이선스는 제공되지 않아 임의로 지정하지 않았습니다. 현재 환경에서는 펌웨어 재빌드 및 실기기 검증을 수행하지 않았습니다.
+<div align="center">
+
+**Kyungpook National University · Robotics Engineering**
+
+Microcontroller Project · 2026
+
+</div>
+
+원본 펌웨어 소스 및 빌드 설정은 유지했습니다. 별도 라이선스는 지정하지 않았으며, 현재 환경에서 펌웨어 재빌드 및 실기기 검증은 수행하지 않았습니다.
