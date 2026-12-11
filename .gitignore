@@ -1,3 +1,4 @@
+# Local build outputs
 build/
 cmake-build-*/
 *.elf
@@ -5,4 +6,11 @@ cmake-build-*/
 *.bin
 *.hex
 *.uf2
-!firmware/LineTracer70.uf2
+
+# Local IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

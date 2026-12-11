@@ -11,33 +11,34 @@
 ![Control](https://img.shields.io/badge/Control-500%20Hz-2563EB?style=flat-square)
 ![Logging](https://img.shields.io/badge/Logging-100%20Hz-0F766E?style=flat-square)
 
-[주행 영상](demo/group-1-second-run.mp4) · [시스템 구성](#system-architecture) · [빌드 방법](#build--run)
+[주행 영상](#driving-demo) · [시스템 구성](#system-architecture) · [빌드 방법](#build--run)
 
 </div>
 
 ---
 
+## Driving Demo
+
+**주행 결과: 1위 · 1조 · 2차 시도**
+
+[![KNU track — click to watch the driving demo](assets/knu-track.png)](demo/group-1-second-run.mp4)
+
+<p align="center">
+  <a href="demo/group-1-second-run.mp4"><strong>▶ 주행 영상 재생 (24초)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Jammin-1004/LineTracer_in_MicroController/raw/refs/heads/main/demo/group-1-second-run.mp4">MP4 다운로드</a>
+</p>
+
+> 위 트랙 이미지를 클릭하면 원본 주행 영상 페이지로 이동합니다. 이미지는 영상 프레임이 아닌 KNU형 주행 트랙입니다. 순위는 제공 영상의 파일명 기준입니다.
+
 ## Overview
 
-KNU 형태의 복합 트랙을 주행하는 **IR 센서 기반 라인트레이서**입니다. 단순한 라인 추종을 넘어 코너 및 U턴에서의 주행 보정, 실시간 모터 제어, Flash 기반 데이터 로깅과 USB를 통한 CSV 추출을 구현했습니다.
+KNU 형태의 복합 트랙을 주행하는 **IR 센서 기반 라인트레이서**입니다. 코너 및 U턴에서의 주행 보정, 실시간 모터 제어, Flash 기반 데이터 로깅과 USB를 통한 CSV 추출을 구현했습니다.
 
 | Control loop | Motor PWM | Data logging | Recording window |
 | :---: | :---: | :---: | :---: |
 | **500 Hz** | **1 kHz** | **100 Hz** | **70 s** |
 | 2 ms | 1 ms | 10 ms | 최대 7,001개 샘플 |
-
-## Track & Demo
-
-<div align="center">
-  <img src="assets/knu-track.png" width="760" alt="KNU-shaped line tracer track">
-  <p><em>KNU Line Following Track</em></p>
-</div>
-
-**주행 결과: 1위 (1조, 2차 시도)**
-
-▶ [주행 영상 보기 (MP4)](demo/group-1-second-run.mp4) · [원본 영상 다운로드](https://github.com/Jammin-1004/LineTracer_in_MicroController/raw/refs/heads/main/demo/group-1-second-run.mp4)
-
-> 순위는 제공 영상의 파일명 기준이며, 공식 기록과 영상의 펌웨어 버전은 별도 검증하지 않았습니다.
 
 ## System Architecture
 
@@ -94,7 +95,6 @@ LineTracer_in_MicroController/
 │   └── knu-track.png
 ├── demo/
 │   └── group-1-second-run.mp4
-├── .vscode/                # Pico 개발 환경 설정
 ├── main.c                  # 진입점 및 모드 전환
 ├── drive.c                 # 센서 / PWM / 주행 상태 제어
 ├── capture.c               # 버튼 / ADC / 제어 주기 / 기록
@@ -111,6 +111,8 @@ LineTracer_in_MicroController/
 ## Build & Run
 
 **Environment:** Raspberry Pi Pico (RP2040) · Pico SDK 2.3.1 · Arm GNU Toolchain 15_2_Rel1 · CMake
+
+Pico SDK 및 ARM GCC를 설치하고, Pico SDK 경로를 환경 변수 `PICO_SDK_PATH`에 설정합니다. VS Code를 사용하는 경우 Raspberry Pi Pico 확장을 설치하여 개발 환경을 구성할 수 있습니다.
 
 ```bash
 git clone https://github.com/Jammin-1004/LineTracer_in_MicroController.git
@@ -149,4 +151,4 @@ Microcontroller Project · 2026
 
 </div>
 
-원본 펌웨어 소스 및 빌드 설정은 유지했습니다. 별도 라이선스는 지정하지 않았으며, 현재 환경에서 펌웨어 재빌드 및 실기기 검증은 수행하지 않았습니다.
+원본 펌웨어 소스 및 CMake 빌드 설정은 유지했습니다. IDE별 설정과 빌드 산출물은 저장소에 포함하지 않습니다. 별도 라이선스는 지정하지 않았으며, 현재 환경에서 펌웨어 재빌드 및 실기기 검증은 수행하지 않았습니다.
