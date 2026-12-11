@@ -1,5 +1,3 @@
-
-https://github.com/user-attachments/assets/c671b9c3-a0c9-4b6b-8079-8fa6831d93e5
 <div align="center">
 
 # KNU Line Tracer
