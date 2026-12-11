@@ -1,3 +1,5 @@
+
+https://github.com/user-attachments/assets/c671b9c3-a0c9-4b6b-8079-8fa6831d93e5
 <div align="center">
 
 # KNU Line Tracer
@@ -18,6 +20,11 @@
 ---
 
 ## Driving Demo
+
+
+https://github.com/user-attachments/assets/f76b2844-1d0a-47f8-8135-d1946c6683fc
+
+<img width="1448" height="1086" alt="굵은 KNU형 라인트랙" src="https://github.com/user-attachments/assets/77615b96-0046-41d5-b0a5-d177fdd7d2d7" />
 
 **주행 결과: 1위 · 1조 · 2차 시도**
 
